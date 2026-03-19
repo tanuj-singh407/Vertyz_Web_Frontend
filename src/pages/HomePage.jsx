@@ -1,0 +1,173 @@
+import Hero from "../assets/HomePage/Hero.png"
+import NavBar from '../components/NavBar'
+import Footer from '../components/Footer'
+import ContentSection from "../components/home_components/ContentSection";
+import axios from "axios";
+import { useEffect, useState } from "react";
+import GenreSection from "../components/home_components/GenreSection";
+
+const HomePage = () => {
+
+    const [apiData, setApiData] = useState({ heading: "Ranking 🔥", items: [] })
+    const [sliders, setSliders] = useState([]);
+    const [currentIndex, setCurrentIndex] = useState(0);
+    const [genreData, setGenreData] = useState({ heading: "Genre 🎭", items: [] })
+
+    const [layouts, setLayouts] = useState([])
+
+    const fetchHomePageData = async () => {
+        try {
+            const response = await axios.get(`${import.meta.env.VITE_API_URL}/user/trendingMovies`)
+            setApiData((prev) => ({ ...prev, items: response.data.movies }))
+        } catch (error) {
+            console.log(error, "error")
+        }
+    }
+
+    const fetchSliderImages = async () => {
+        try {
+            const res = await axios.get(`${import.meta.env.VITE_API_URL}/getSliders`)
+            setSliders(res.data.sliders); // assuming array
+        } catch (error) {
+            console.log(error, "error")
+        }
+
+    }
+
+
+    const fetchGenres = async () => {
+        try {
+            const res = await axios.get(`${import.meta.env.VITE_API_URL}/user/genreList`)
+            setGenreData((prev) => ({ ...prev, items: res.data.genreList })); // assuming array
+        } catch (error) {
+            console.log(error, "error")
+        }
+
+    }
+
+    const getLayouts = async () => {
+        try {
+            const res = await axios.get(`${import.meta.env.VITE_API_URL}/getLayouts `)
+            console.log(res.data, "pp")
+            setLayouts(res.data.layouts);
+        } catch (error) {
+            console.log(error, "error")
+        }
+
+    }
+
+    useEffect(() => {
+        if (!sliders.length) return;
+
+        const interval = setInterval(() => {
+            setCurrentIndex((prev) => (prev + 1) % sliders.length);
+        }, 5000); // change every 4 sec
+
+        return () => clearInterval(interval);
+    }, [sliders]);
+
+
+    useEffect(() => {
+        fetchSliderImages()
+        fetchHomePageData()
+        fetchGenres()
+        getLayouts()
+    }, [])
+
+
+    return (
+        <>
+            <div className="px-8 md:px-20 lg:px-30 bg-black ">
+
+                <NavBar />
+                <div className="relative h-[70vh] w-full overflow-hidden flex items-center">
+
+                    {sliders.map((item, index) => (
+                        <div
+                            key={index}
+                            className={`absolute inset-0 flex items-center transition-opacity duration-1000
+            ${index === currentIndex ? "opacity-100 z-10" : "opacity-0 z-0"}`}
+                        >
+
+                            {/* LEFT: Content */}
+                            <div className="hidden md:flex w-[35%] h-full bg-black/70 backdrop-blur-md text-white p-10 flex-col justify-center gap-5">
+
+                                <h1 className="text-3xl lg:text-4xl font-bold">
+                                    {item.schemaName}
+                                </h1>
+
+                                <div className="flex flex-wrap gap-2">
+                                    {item.genreName?.map((g, i) => (
+                                        <span key={i} className="bg-red-500/80 px-3 py-1 rounded-full text-sm">
+                                            {g}
+                                        </span>
+                                    ))}
+                                </div>
+
+                                <p className="text-gray-300">
+                                    <span className="font-semibold text-white">Layout:</span> {item.layoutName?.[0]}
+                                </p>
+
+                                <p className="text-gray-300">
+                                    <span className="font-semibold text-white">Parts:</span> {item.parts}
+                                </p>
+
+                                <p className="text-gray-400 text-sm">
+                                    Type: {item.type}
+                                </p>
+
+                            </div>
+
+                            {/* RIGHT: Image */}
+                            <div className="w-full md:w-[65%] h-full">
+                                <img
+                                    onClick={() => { console.log(genreData, "genre") }}
+                                    src={item.webImage}
+                                    className="h-full w-full object-cover rounded-l-3xl"
+                                />
+                            </div>
+
+                        </div>
+                    ))}
+
+                    {/* MOBILE OVERLAY */}
+                    <div className="md:hidden absolute bottom-10 left-5 right-5 text-white z-20">
+                        <h1 className="text-2xl font-bold">
+                            {sliders[currentIndex]?.schemaName}
+                        </h1>
+                        <p className="text-gray-300 text-sm">
+                            {sliders[currentIndex]?.genreName?.join(", ")}
+                        </p>
+                    </div>
+
+                    {/* Gradients */}
+                    <div className="absolute top-0 left-0 w-full h-20 bg-linear-to-b from-black to-transparent"></div>
+                    <div className="absolute bottom-0 left-0 w-full h-20 bg-linear-to-t from-black to-transparent"></div>
+                    <div className="absolute top-0 left-0 h-full w-20 bg-linear-to-r from-black to-transparent"></div>
+                    <div className="absolute top-0 right-0 h-full w-20 bg-linear-to-l from-black to-transparent"></div>
+
+                </div>
+
+                <div className="bg-black p-4">
+                    <GenreSection heading={genreData.heading} data={genreData.items} />
+                </div>
+
+                <div className="bg-black p-4">
+                    <ContentSection heading={apiData.heading} data={apiData.items} />
+                </div>
+
+                {layouts && layouts.map((data, index) => {
+                    return <div className="bg-black p-4" key={index}>
+                        <ContentSection heading={data.name} data={data.linkedMovies}
+                            showViews={data.name == "On Rise"} newBadgeShow={data.name == "New Release"}
+                        />
+                    </div>
+                })}
+                <Footer />
+
+            </div>
+        </>
+    )
+}
+
+export default HomePage
