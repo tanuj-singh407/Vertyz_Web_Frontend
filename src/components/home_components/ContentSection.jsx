@@ -86,6 +86,7 @@ const ContentSection = ({ heading, data, showViews, newBadgeShow }) => {
                 {data.map((item, index) => (
                     <ContentCard
                         key={index}
+                        itemId={item._id}
                         image={item.fileLocation}
                         title={item.name}
                         episodeCount={item.totalShorts}

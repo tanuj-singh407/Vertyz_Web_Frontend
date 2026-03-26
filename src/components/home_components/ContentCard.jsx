@@ -1,10 +1,20 @@
 import React from "react";
 import { Play } from "lucide-react";
 import { NewBadge, ViewsBadge } from "./ShortBadges";
+import { useNavigate } from "react-router-dom";
 
-const ContentCard = ({ image, title, episodeCount, totalViews, isNew }) => {
+const ContentCard = ({ itemId, image, title, episodeCount, totalViews, isNew }) => {
+
+    const navigate = useNavigate()
+
+    const playVideo = (itemId) => {
+        console.log("oooo", itemId)
+        navigate(`/episode/view-episode/${itemId}`)
+    }
     return (
-        <div className="relative lg:min-w-55 min-w-45 rounded-2xl overflow-hidden cursor-pointer group shadow-lg hover:shadow-2xl transition duration-300">
+        <div
+            key={itemId}
+            className="relative lg:min-w-55 min-w-45 rounded-2xl overflow-hidden cursor-pointer group shadow-lg hover:shadow-2xl transition duration-300">
 
             {/* Image */}
             <img
@@ -26,7 +36,9 @@ const ContentCard = ({ image, title, episodeCount, totalViews, isNew }) => {
             <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition duration-500 bg-[radial-gradient(circle_at_center,rgba(255,0,0,0.2),transparent_70%)]" />
 
             {/* Play Button */}
-            <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition duration-300">
+            <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition duration-300"
+                onClick={() => { playVideo(itemId) }}
+            >
                 <div className="bg-white/20 backdrop-blur-md p-3 rounded-full border border-white/30">
                     <Play className="text-white w-6 h-6" />
                 </div>

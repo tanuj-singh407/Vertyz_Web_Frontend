@@ -1,12 +1,15 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import UserRoutes from './Routes/UserRoutes'
 import ScrollToTop from './components/ScrollToTop'
+import { ToastContainer } from 'react-toastify'
+import "react-toastify/dist/ReactToastify.css";
 
 
 function App() {
 
   return (
     <>
+      <ToastContainer />
       <BrowserRouter>
         <ScrollToTop />
         <Routes>

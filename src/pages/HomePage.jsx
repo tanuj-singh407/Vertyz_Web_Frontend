@@ -5,6 +5,7 @@ import ContentSection from "../components/home_components/ContentSection";
 import axios from "axios";
 import { useEffect, useState } from "react";
 import GenreSection from "../components/home_components/GenreSection";
+import LoginModal from "../components/login_component/LoginModal";
 
 const HomePage = () => {
 
@@ -12,6 +13,8 @@ const HomePage = () => {
     const [sliders, setSliders] = useState([]);
     const [currentIndex, setCurrentIndex] = useState(0);
     const [genreData, setGenreData] = useState({ heading: "Genre 🎭", items: [] })
+    const [openLoginModel, setOpenLoginModel] = useState(false)
+
 
     const [layouts, setLayouts] = useState([])
 
@@ -48,7 +51,6 @@ const HomePage = () => {
     const getLayouts = async () => {
         try {
             const res = await axios.get(`${import.meta.env.VITE_API_URL}/getLayouts `)
-            console.log(res.data, "pp")
             setLayouts(res.data.layouts);
         } catch (error) {
             console.log(error, "error")
@@ -79,7 +81,7 @@ const HomePage = () => {
         <>
             <div className="px-8 md:px-20 lg:px-30 bg-black ">
 
-                <NavBar />
+                <NavBar setOpenLoginModel={setOpenLoginModel} />
                 <div className="relative h-[70vh] w-full overflow-hidden flex items-center">
 
                     {sliders.map((item, index) => (
@@ -163,6 +165,14 @@ const HomePage = () => {
                         />
                     </div>
                 })}
+
+                {openLoginModel &&
+                    <LoginModal
+                        isOpen={openLoginModel}
+                        onClose={() => setOpenLoginModel(false)}
+                    // onGoogleLogin={() => console.log("Google Login")}
+                    // onEmailLogin={() => console.log("Email OTP Login")}// 
+                    />}
                 <Footer />
 
             </div>

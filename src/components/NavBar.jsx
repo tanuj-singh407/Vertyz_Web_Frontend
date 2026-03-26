@@ -1,12 +1,16 @@
-import { Search, Download, History, User, Menu, X } from "lucide-react";
+import { Search, Download, History, User, LogIn, Menu, X } from "lucide-react";
 import VertyzLogo from "../assets/vertyz_main_logo.png";
 import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
+import ToolTip from "./ui/ToolTip";
+import LoginModal from "./login_component/LoginModal";
 
-const NavBar = () => {
+const NavBar = ({ setOpenLoginModel }) => {
     const navigate = useNavigate();
     const [scrolled, setScrolled] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);
+
+    const tokenPresent = localStorage.getItem("token")
 
     useEffect(() => {
         const handleScroll = () => {
@@ -18,8 +22,15 @@ const NavBar = () => {
     }, []);
 
     const handleClick = (e) => {
+
         if (e.target.innerText === "Home") {
             navigate("/");
+        }
+        else if (e.target.closest("[data-type]")?.dataset.type == "login") {
+            setOpenLoginModel(true)
+        }
+        else if (e.target.closest("[data-type]")?.dataset.type == "user") {
+            console.log(e.target.closest("[data-type]")?.dataset.type, "ll")
         }
         setMenuOpen(false);
     };
@@ -81,8 +92,13 @@ const NavBar = () => {
                         <span>History</span>
                     </div>
 
-                    <div className="bg-linear-to-r from-red-500 to-pink-500 p-2 rounded-full cursor-pointer hover:scale-110 transition shadow-md">
-                        <User size={18} />
+                    <div className="bg-linear-to-r from-red-500 to-pink-500 p-2 rounded-full cursor-pointer hover:scale-110 transition shadow-md"
+                        onClick={handleClick}>
+                        {tokenPresent ? <User size={18} data-type="user" /> :
+                            <ToolTip text={"Click to LogIn"}>
+                                <LogIn size={18} data-type="login" />
+                            </ToolTip>
+                        }
                     </div>
                 </div>
 
@@ -94,36 +110,45 @@ const NavBar = () => {
                         <Menu size={24} onClick={() => setMenuOpen(true)} className="cursor-pointer" />
                     )}
                 </div>
-            </div>
+
+
+
+
+            </div >
 
             {/* Mobile Dropdown */}
-            {menuOpen && (
-                <div className="fixed top-10 left-0 w-full bg-black/90 backdrop-blur-md text-white flex flex-col items-center gap-6 py-6 z-40 lg:hidden">
+            {
+                menuOpen && (
+                    <div className="fixed top-10 left-0 w-full bg-black/90 backdrop-blur-md text-white flex flex-col items-center gap-6 py-6 z-40 lg:hidden">
 
-                    <span onClick={handleClick} className="cursor-pointer hover:text-red-500">
-                        Home
-                    </span>
+                        <span onClick={handleClick} className="cursor-pointer hover:text-red-500">
+                            Home
+                        </span>
 
-                    <span className="cursor-pointer hover:text-red-500">
-                        Categories
-                    </span>
+                        <span className="cursor-pointer hover:text-red-500">
+                            Categories
+                        </span>
 
-                    <span className="cursor-pointer hover:text-red-500">
-                        Fandom
-                    </span>
+                        <span className="cursor-pointer hover:text-red-500">
+                            Fandom
+                        </span>
 
-                    <span className="cursor-pointer hover:text-red-500">
-                        Brand
-                    </span>
+                        <span className="cursor-pointer hover:text-red-500">
+                            Brand
+                        </span>
 
-                    <div className="flex gap-6 pt-4 border-t border-gray-700">
-                        <Search />
-                        <Download />
-                        <History />
-                        <User />
+                        <div className="flex gap-6 pt-4 border-t border-gray-700">
+                            <Search />
+                            <Download />
+                            <History />
+                            {tokenPresent ? <User /> : <LogIn />}
+                            {/* <LogIn /> */}
+                        </div>
+
+
                     </div>
-                </div>
-            )}
+                )
+            }
         </>
     );
 };
