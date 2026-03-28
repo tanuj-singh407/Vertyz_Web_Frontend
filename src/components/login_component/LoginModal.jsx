@@ -53,6 +53,14 @@ const LoginModal = ({ isOpen, onClose }) => {
         while (newOtp.length < 6) newOtp.push("");
 
         setOtp(newOtp);
+
+        // 👇 Move focus to last filled input
+        const lastIndex = newOtp.findLastIndex((digit) => digit !== "");
+        if (lastIndex !== -1) {
+            setTimeout(() => {
+                document.getElementById(`otp-${lastIndex}`)?.focus();
+            }, 0);
+        }
     };
 
     const handleCredentialResponse = async (response) => {
@@ -111,8 +119,6 @@ const LoginModal = ({ isOpen, onClose }) => {
 
         setShowLoader(false)
     }
-
-
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm">
@@ -217,7 +223,7 @@ const LoginModal = ({ isOpen, onClose }) => {
                 <p className="text-xs text-gray-500 text-center mt-6">
                     By continuing, you agree to our Terms & Privacy Policy
                 </p>
-            </div>
+            </div> 
         </div>
     );
 };

@@ -9,3 +9,14 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* Show scrollbar on hover */
+.scrollbar-default::-webkit-scrollbar {
+  display: block;
+  width: 6px;
+}
+
+.scrollbar-default::-webkit-scrollbar-thumb {
+  background-color: #555;
+  border-radius: 4px;
+}

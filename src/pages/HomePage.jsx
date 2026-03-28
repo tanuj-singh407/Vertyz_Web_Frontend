@@ -3,9 +3,10 @@ import NavBar from '../components/NavBar'
 import Footer from '../components/Footer'
 import ContentSection from "../components/home_components/ContentSection";
 import axios from "axios";
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import GenreSection from "../components/home_components/GenreSection";
 import LoginModal from "../components/login_component/LoginModal";
+import { AuthContext } from "../context/AuthContext";
 
 const HomePage = () => {
 
@@ -13,8 +14,8 @@ const HomePage = () => {
     const [sliders, setSliders] = useState([]);
     const [currentIndex, setCurrentIndex] = useState(0);
     const [genreData, setGenreData] = useState({ heading: "Genre 🎭", items: [] })
-    const [openLoginModel, setOpenLoginModel] = useState(false)
 
+    const { openLoginModel, setOpenLoginModel } = useContext(AuthContext)
 
     const [layouts, setLayouts] = useState([])
 
@@ -123,7 +124,7 @@ const HomePage = () => {
                             {/* RIGHT: Image */}
                             <div className="w-full md:w-[65%] h-full">
                                 <img
-                                    onClick={() => { console.log(genreData, "genre") }}
+                                    // onClick={() => { console.log(genreData, "genre") }}
                                     src={item.webImage}
                                     className="h-full w-full object-cover rounded-l-3xl"
                                 />
@@ -170,8 +171,6 @@ const HomePage = () => {
                     <LoginModal
                         isOpen={openLoginModel}
                         onClose={() => setOpenLoginModel(false)}
-                    // onGoogleLogin={() => console.log("Google Login")}
-                    // onEmailLogin={() => console.log("Email OTP Login")}// 
                     />}
                 <Footer />
 

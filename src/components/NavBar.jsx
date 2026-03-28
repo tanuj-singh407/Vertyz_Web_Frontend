@@ -30,7 +30,7 @@ const NavBar = ({ setOpenLoginModel }) => {
             setOpenLoginModel(true)
         }
         else if (e.target.closest("[data-type]")?.dataset.type == "user") {
-            console.log(e.target.closest("[data-type]")?.dataset.type, "ll")
+            console.log(e.target.closest("[data-type]")?.dataset.type, "user clicked")
         }
         setMenuOpen(false);
     };
