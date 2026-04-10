@@ -72,11 +72,11 @@ const LoginModal = ({ isOpen, onClose }) => {
                 'nId': ""
             });
             localStorage.setItem("token", res.data.token)
+            toast.success("Login Successfully")
             onClose()
 
         } catch (error) {
             toast.error("Something Went Wrong")
-
         }
 
     };
@@ -89,6 +89,8 @@ const LoginModal = ({ isOpen, onClose }) => {
         setShowLoader(true)
         if (!email) {
             toast.error("Email is required")
+            setShowLoader(false)
+
             return
         }
         if (e.target.innerText == "Verify Otp") {
@@ -116,7 +118,6 @@ const LoginModal = ({ isOpen, onClose }) => {
                 toast.error(`${error.response.data.msg}`)
             }
         }
-
         setShowLoader(false)
     }
 
@@ -223,7 +224,7 @@ const LoginModal = ({ isOpen, onClose }) => {
                 <p className="text-xs text-gray-500 text-center mt-6">
                     By continuing, you agree to our Terms & Privacy Policy
                 </p>
-            </div> 
+            </div>
         </div>
     );
 };

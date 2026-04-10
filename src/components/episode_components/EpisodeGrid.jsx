@@ -4,11 +4,10 @@ import { toast } from "react-toastify";
 export default function EpisodeGrid({
   filteredEpisodes,
   activeRange,
-  setSelectedVideo, setVideoData
+  setSelectedVideo, setVideoData, currentEpisodeIndex, setCurrentEpisodeIndex
 }) {
 
   const pageSize = 39;
-  const [currentEpisodePlaying, setCurrentEpisodePlaying] = useState(0)
 
   return (
     <div className="grid grid-cols-5 gap-3 mt-4 h-125.75 overflow-y-auto hover:overflow-y-scroll scrollbar-hide hover:scrollbar-default">
@@ -26,13 +25,13 @@ export default function EpisodeGrid({
               onClick={() => {
                 setSelectedVideo(ep.trailerUrl)
                 setVideoData((prev) => ({ ...prev, episodeNo: "Trailer" }))
-                setCurrentEpisodePlaying(index)
+                setCurrentEpisodeIndex(index)
 
               }}
               className="relative p-0 sm:p-3 rounded-md text-xs xl:text-sm bg-blue-600 hover:brightness-150 cursor-pointer"
             >
               Trailer
-              {currentEpisodePlaying === globalIndex && (
+              {currentEpisodeIndex === globalIndex && (
                 <div className="absolute top-1 right-1 flex gap-0.5">
                   <span className="w-0.5 h-3 bg-green-400 animate-bounce"></span>
                   <span className="w-0.5 h-4 bg-green-400 animate-bounce delay-75"></span>
@@ -56,12 +55,12 @@ export default function EpisodeGrid({
               }
               setSelectedVideo(ep.low);
               setVideoData((prev) => ({ ...prev, episodeNo: index }))
-              setCurrentEpisodePlaying(index)
+              setCurrentEpisodeIndex(globalIndex);
             }}
             className={`relative p-3 rounded-md text-sm hover:brightness-150 transition duration-200 cursor-pointer ${ep.low === "Not Purchased" ? "bg-red-800" : "bg-gray-800"}`}
           >
             {episodeNumber}
-            {currentEpisodePlaying === globalIndex && (
+            {currentEpisodeIndex === globalIndex && (
               <div className="absolute top-1 right-1 flex gap-0.5">
                 <span className="w-0.5 h-3 bg-green-400 animate-bounce"></span>
                 <span className="w-0.5 h-4 bg-green-400 animate-bounce delay-75"></span>
@@ -71,6 +70,7 @@ export default function EpisodeGrid({
           </button>
         );
       })}
+
     </div >
   );
 }

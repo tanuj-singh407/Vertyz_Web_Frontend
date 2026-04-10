@@ -4,21 +4,45 @@ import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import ToolTip from "./ui/ToolTip";
 import LoginModal from "./login_component/LoginModal";
+import { toast } from "react-toastify";
 
-const NavBar = ({ setOpenLoginModel }) => {
+const NavBar = ({ setOpenLoginModel, searchedWord }) => {
+    
     const navigate = useNavigate();
+
     const [scrolled, setScrolled] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);
+    const [openSearchInput, setOpenSearchInput] = useState(false)
+    const [searchQuery, setSearchQuery] = useState('')
+    const [openUserMenu, setOpenUserMenu] = useState(false);
 
     const tokenPresent = localStorage.getItem("token")
 
     useEffect(() => {
+        if (searchedWord) {
+            setSearchQuery(searchedWord)
+            setOpenSearchInput(true)
+        }
         const handleScroll = () => {
             setScrolled(window.scrollY > 50);
         };
 
         window.addEventListener("scroll", handleScroll);
+
         return () => window.removeEventListener("scroll", handleScroll);
+    }, []);
+
+    // Close menu when clicking outside (for User Icon only)
+    useEffect(() => {
+
+        const handleOutsideClick = (e) => {
+            if (!e.target.closest(".user-menu-container")) {
+                setOpenUserMenu(false);
+            }
+        };
+
+        document.addEventListener("click", handleOutsideClick);
+        return () => document.removeEventListener("click", handleOutsideClick);
     }, []);
 
     const handleClick = (e) => {
@@ -30,10 +54,18 @@ const NavBar = ({ setOpenLoginModel }) => {
             setOpenLoginModel(true)
         }
         else if (e.target.closest("[data-type]")?.dataset.type == "user") {
-            console.log(e.target.closest("[data-type]")?.dataset.type, "user clicked")
+            setOpenUserMenu(prev => !prev);
         }
         setMenuOpen(false);
     };
+
+    const handleSearch = () => {
+        if (!searchQuery.trim()) {
+            toast.error("Nothing to search yet. Try typing something!");
+            return;
+        }
+        navigate(`/search-page/${searchQuery}`);
+    }
 
     return (
         <>
@@ -41,21 +73,20 @@ const NavBar = ({ setOpenLoginModel }) => {
                 className={`w-[96%] fixed top-0 left-1/2 -translate-x-1/2 z-50 text-white 
                 px-4 md:px-8 lg:px-12 py-3
                 flex items-center justify-between shadow-lg transition-all duration-300 rounded-4xl
-                ${scrolled ? "bg-black/60 backdrop-blur-md" : "bg-black/30"}`}
-            >
+                ${scrolled ? "bg-black/60 backdrop-blur-md" : "bg-black/30"}`}>
 
                 {/* Left Section */}
-                <div className="flex items-center gap-6 md:gap-10">
+                <div className="flex items-center gap-7 lg:gap-5 xl:gap-10">
 
                     <img
                         src={VertyzLogo}
                         alt="logo"
-                        className="h-8 lg:h-9 cursor-pointer hover:scale-110 transition duration-300"
+                        className="h-7 xl:h-9  cursor-pointer hover:scale-110 transition duration-300"
                         onClick={() => navigate("/")}
                     />
 
                     {/* Desktop Menu */}
-                    <div className="hidden lg:flex gap-6 lg:gap-8 font-semibold text-sm lg:text-md">
+                    <div className="hidden lg:flex gap-6 xl:gap-8 font-semibold text-sm xl:text-lg">
                         <span onClick={handleClick} className="cursor-pointer hover:text-red-500 hover:scale-110 transition">
                             Home
                         </span>
@@ -75,13 +106,36 @@ const NavBar = ({ setOpenLoginModel }) => {
                 </div>
 
                 {/* Right Section (Desktop) */}
-                <div className="hidden lg:flex items-center gap-6 lg:gap-8 text-sm font-medium">
+                <div className="hidden lg:flex items-center gap-6 xl:gap-8 text-sm xl:text-lg font-medium">
 
-                    <div className="flex items-center gap-2 cursor-pointer hover:text-red-500 transition">
-                        <Search size={18} />
-                        <span>Search</span>
-                    </div>
+                    {openSearchInput ?
+                        <div
+                            onClick={(e) => e.stopPropagation()}
+                            className="relative flex items-center gap-2 transition">
+                            <input
+                                type="text"
+                                placeholder="Search..."
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                className=" text-white border-gray-600 px-3 py-2 outline-none bg-zinc-950 border rounded w-full"
+                                onKeyDown={(e) => {
+                                    if (e.nativeEvent.key == "Enter") {
+                                        handleSearch()
+                                    }
+                                }}
+                            />
+                            <X className="absolute right-2 cursor-pointer hover:text-red-500 transition"
+                                onClick={() => { setOpenSearchInput(false) }} />
+                        </div> : <div
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                setOpenSearchInput(true)
+                            }}
+                            className="flex items-center gap-2 cursor-pointer hover:text-red-500 transition">
+                            <Search size={18} />
+                            <span>Search</span>
 
+                        </div>}
                     <div className="flex items-center gap-2 cursor-pointer hover:text-red-500 transition">
                         <Download size={18} />
                         <span>Download</span>
@@ -92,14 +146,35 @@ const NavBar = ({ setOpenLoginModel }) => {
                         <span>History</span>
                     </div>
 
-                    <div className="bg-linear-to-r from-red-500 to-pink-500 p-2 rounded-full cursor-pointer hover:scale-110 transition shadow-md"
-                        onClick={handleClick}>
-                        {tokenPresent ? <User size={18} data-type="user" /> :
-                            <ToolTip text={"Click to LogIn"}>
-                                <LogIn size={18} data-type="login" />
-                            </ToolTip>
-                        }
+                    <div
+                        className="relative user-menu-container bg-linear-to-r from-red-500 to-pink-500 p-2 rounded-full cursor-pointer hover:scale-110 transition shadow-md"
+                        onClick={handleClick}
+                    >
+                        {tokenPresent ? (<User size={18} data-type="user" />) :
+                            (
+                                <ToolTip text={"Click to LogIn"}>
+                                    <LogIn size={18} data-type="login" />
+                                </ToolTip>
+                            )}
+
+                        {/* Dropdown */}
+                        {openUserMenu && tokenPresent && (
+                            <div className="absolute right-0 mt-3 w-40 bg-zinc-900 border border-gray-700 rounded-xl shadow-lg py-2 text-sm">
+                                <div
+                                    className="px-4 py-2 hover:bg-red-500 cursor-pointer"
+                                    onClick={() => {
+                                        localStorage.removeItem("token");
+                                        setOpenUserMenu(false);
+                                        toast.success("Logged out successfully");
+                                        navigate("/");
+                                    }}
+                                >
+                                    Logout
+                                </div>
+                            </div>
+                        )}
                     </div>
+
                 </div>
 
                 {/* Mobile Menu Button */}
@@ -110,9 +185,6 @@ const NavBar = ({ setOpenLoginModel }) => {
                         <Menu size={24} onClick={() => setMenuOpen(true)} className="cursor-pointer" />
                     )}
                 </div>
-
-
-
 
             </div >
 
@@ -144,8 +216,6 @@ const NavBar = ({ setOpenLoginModel }) => {
                             {tokenPresent ? <User /> : <LogIn />}
                             {/* <LogIn /> */}
                         </div>
-
-
                     </div>
                 )
             }

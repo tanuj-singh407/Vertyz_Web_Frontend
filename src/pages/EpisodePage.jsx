@@ -2,11 +2,10 @@ import EpisodeDetails from "../components/episode_components/EpisodeDetails";
 import EpisodeTabs from "../components/episode_components/EpisodeTabs";
 import EpisodeGrid from "../components/episode_components/EpisodeGrid";
 import VideoPlayer from "../components/episode_components/VideoPlayer";
+import NavBar from '../components/NavBar'
 import { useEffect, useState } from "react";
-import axios from "axios";
 import { useParams } from "react-router-dom";
 import api from "../api/ApiClient";
-import { Loader2, Loader2Icon } from "lucide-react";
 
 
 export default function EpisodePage() {
@@ -17,6 +16,8 @@ export default function EpisodePage() {
     const [selectedVideo, setSelectedVideo] = useState(null);
     const [episodes, setEpisodes] = useState([]);
     const [activeRange, setActiveRange] = useState(0); // page index
+
+    const [currentEpisodeIndex, setCurrentEpisodeIndex] = useState(0);
 
     const { id } = useParams()
 
@@ -36,6 +37,26 @@ export default function EpisodePage() {
         } catch (error) {
             console.log(error.response, "errorr");
         }
+    };
+
+    const handleNextEpisode = () => {
+        const nextIndex = currentEpisodeIndex + 1;
+
+        if (nextIndex >= filteredEpisodes.length) return; // stop at end
+
+        const nextEp = filteredEpisodes[nextIndex];
+
+        if (nextIndex === 0) {
+            setSelectedVideo(nextEp.trailerUrl);
+            setVideoData(prev => ({ ...prev, episodeNo: "Trailer" }));
+        } else {
+            if (nextEp.low === "Not Purchased") return;
+
+            setSelectedVideo(nextEp.low);
+            setVideoData(prev => ({ ...prev, episodeNo: nextIndex }));
+        }
+
+        setCurrentEpisodeIndex(nextIndex);
     };
 
     useEffect(() => {
@@ -59,16 +80,23 @@ export default function EpisodePage() {
     })
 
     return (
-        <div className="bg-black text-white min-h-screen flex flex-col lg:flex-row">
-            {/* Left: Video */}
-            <div className="w-full lg:w-[65%] p-4">
-                <VideoPlayer videoUrl={selectedVideo} />
-            </div>
+        <div className="h-screen ">
+            <header className="h-[6%] bg-black ">
+                <NavBar />
+            </header>
 
-            {/* Right: Details */}
-            <div className="w-full lg:w-[35%] p-6 overflow-y-auto border-l border-gray-800">
-                <EpisodeDetails data={videoData} />
-                {/* {filteredEpisodes ? <Loader2 className="animate-spin " /> : */}
+            <div className="bg-black text-white min-h-[94%] flex flex-col lg:flex-row ">
+
+
+                {/* Left: Video */}
+                <div className="w-full lg:w-[65%] p-4">
+                    <VideoPlayer videoUrl={selectedVideo} onVideoEnd={() => handleNextEpisode()} />
+                </div>
+
+                {/* Right: Details */}
+                <div className="w-full lg:w-[35%] p-6 overflow-y-auto border-l border-gray-800">
+                    <EpisodeDetails data={videoData} />
+                    {/* {filteredEpisodes ? <Loader2 className="animate-spin " /> : */}
                     <>
                         <EpisodeTabs
                             totalEpisodes={filteredEpisodes}
@@ -82,12 +110,16 @@ export default function EpisodePage() {
                             activeRange={activeRange}
                             setSelectedVideo={setSelectedVideo}
                             setVideoData={setVideoData}
+                            currentEpisodeIndex={currentEpisodeIndex}
+                            setCurrentEpisodeIndex={setCurrentEpisodeIndex}
                         />
                     </>
-                {/* // } */}
+                    {/* // } */}
 
 
+                </div>
             </div>
-        </div>
+
+        </div >
     );
 }

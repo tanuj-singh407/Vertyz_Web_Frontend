@@ -8,15 +8,8 @@ const ContentCard = ({ itemId, image, title, episodeCount, totalViews, isNew }) 
 
     const navigate = useNavigate()
 
-    const { openLoginModel, setOpenLoginModel } = useContext(AuthContext)
-
     const playVideo = (itemId) => {
-        if (!localStorage.getItem("token")) {
-            setOpenLoginModel(true)
-        }
-        else {
-            navigate(`/episode/view-episode/${itemId}`)
-        }
+        navigate(`/episode/view-episode/${itemId}`)
     }
     return (
         <>
@@ -32,7 +25,7 @@ const ContentCard = ({ itemId, image, title, episodeCount, totalViews, isNew }) 
                 />
 
                 {/* Dark Gradient Overlay */}
-                <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/40 to-transparent" />
+                {/* <div className="absolute inset-0 bg-linear-to-t from-black/30 via-black/10 to-transparent" /> */}
 
                 {isNew && <NewBadge />}
 
