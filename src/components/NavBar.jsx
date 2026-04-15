@@ -1,13 +1,14 @@
 import { Search, Download, History, User, LogIn, Menu, X } from "lucide-react";
-import VertyzLogo from "../assets/vertyz_main_logo.png";
+import ReeloidLogo from "../assets/Reeloid_main_logo.png";
 import { useNavigate } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import ToolTip from "./ui/ToolTip";
 import LoginModal from "./login_component/LoginModal";
 import { toast } from "react-toastify";
+import { AuthContext } from "../context/AuthContext";
 
 const NavBar = ({ setOpenLoginModel, searchedWord }) => {
-    
+
     const navigate = useNavigate();
 
     const [scrolled, setScrolled] = useState(false);
@@ -16,7 +17,9 @@ const NavBar = ({ setOpenLoginModel, searchedWord }) => {
     const [searchQuery, setSearchQuery] = useState('')
     const [openUserMenu, setOpenUserMenu] = useState(false);
 
-    const tokenPresent = localStorage.getItem("token")
+    // const tokenPresent = localStorage.getItem("token")
+
+    const { logout, tokenPresent } = useContext(AuthContext)
 
     useEffect(() => {
         if (searchedWord) {
@@ -60,6 +63,7 @@ const NavBar = ({ setOpenLoginModel, searchedWord }) => {
     };
 
     const handleSearch = () => {
+        console.log(tokenPresent)
         if (!searchQuery.trim()) {
             toast.error("Nothing to search yet. Try typing something!");
             return;
@@ -79,7 +83,7 @@ const NavBar = ({ setOpenLoginModel, searchedWord }) => {
                 <div className="flex items-center gap-7 lg:gap-5 xl:gap-10">
 
                     <img
-                        src={VertyzLogo}
+                        src={ReeloidLogo}
                         alt="logo"
                         className="h-7 xl:h-9  cursor-pointer hover:scale-110 transition duration-300"
                         onClick={() => navigate("/")}
@@ -163,10 +167,10 @@ const NavBar = ({ setOpenLoginModel, searchedWord }) => {
                                 <div
                                     className="px-4 py-2 hover:bg-red-500 cursor-pointer"
                                     onClick={() => {
-                                        localStorage.removeItem("token");
+                                        logout()
                                         setOpenUserMenu(false);
                                         toast.success("Logged out successfully");
-                                        navigate("/");
+                                        navigate("/")
                                     }}
                                 >
                                     Logout

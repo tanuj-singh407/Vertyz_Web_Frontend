@@ -1,16 +1,14 @@
-import { useState } from "react";
 import { toast } from "react-toastify";
 
 export default function EpisodeGrid({
-  filteredEpisodes,
-  activeRange,
-  setSelectedVideo, setVideoData, currentEpisodeIndex, setCurrentEpisodeIndex
+  filteredEpisodes, activeRange, setSelectedVideo, setOpenLoginModel,
+  setVideoData, currentEpisodeIndex, setCurrentEpisodeIndex
 }) {
 
   const pageSize = 39;
 
   return (
-    <div className="grid grid-cols-5 gap-3 mt-4 h-125.75 overflow-y-auto hover:overflow-y-scroll scrollbar-hide hover:scrollbar-default">
+    <div className="grid grid-cols-5 gap-3 mt-4 max-h-125.75 overflow-y-auto hover:overflow-y-scroll scrollbar-hide hover:scrollbar-default">
 
       {filteredEpisodes.map((ep, index) => {
 
@@ -28,8 +26,7 @@ export default function EpisodeGrid({
                 setCurrentEpisodeIndex(index)
 
               }}
-              className="relative p-0 sm:p-3 rounded-md text-xs xl:text-sm bg-blue-600 hover:brightness-150 cursor-pointer"
-            >
+              className="relative p-0 sm:p-3 rounded-md text-xs xl:text-sm bg-blue-600 hover:brightness-150 cursor-pointer max-h-14" >
               Trailer
               {currentEpisodeIndex === globalIndex && (
                 <div className="absolute top-1 right-1 flex gap-0.5">
@@ -53,11 +50,16 @@ export default function EpisodeGrid({
                 toast.error("Please purchase to watch");
                 return;
               }
+              else if (ep.low === "token not present") {
+                setOpenLoginModel(true)
+                return;
+              }
               setSelectedVideo(ep.low);
               setVideoData((prev) => ({ ...prev, episodeNo: index }))
               setCurrentEpisodeIndex(globalIndex);
             }}
-            className={`relative p-3 rounded-md text-sm hover:brightness-150 transition duration-200 cursor-pointer ${ep.low === "Not Purchased" ? "bg-red-800" : "bg-gray-800"}`}
+            className={`relative p-3 rounded-md text-sm hover:brightness-150 transition duration-200 cursor-pointer max-h-14
+               ${(ep.low === "Not Purchased" || ep.low === "token not present") ? "bg-red-800" : "bg-gray-800"}`}
           >
             {episodeNumber}
             {currentEpisodeIndex === globalIndex && (

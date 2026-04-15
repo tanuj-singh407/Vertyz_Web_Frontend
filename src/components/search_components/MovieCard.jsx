@@ -6,7 +6,7 @@ const MovieCard = ({ movie }) => {
   const navigate = useNavigate()
 
   const handlePlay = (movieId) => {
-    navigate(`/episode/view-episode/${movieId}`)
+    navigate(`/view-episode/${movieId}`)
   }
 
   return (

@@ -3,12 +3,17 @@ import EpisodeTabs from "../components/episode_components/EpisodeTabs";
 import EpisodeGrid from "../components/episode_components/EpisodeGrid";
 import VideoPlayer from "../components/episode_components/VideoPlayer";
 import NavBar from '../components/NavBar'
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import api from "../api/ApiClient";
+import { AuthContext } from "../context/AuthContext";
+import axios from "axios";
+import LoginModal from "../components/login_component/LoginModal";
 
 
 export default function EpisodePage() {
+
+    const { movieId, episodeId } = useParams()
 
     const [videoData, setVideoData] = useState({
         title: "", description: "Enjoy the Short", episodeNo: "Trailer", tags: ["Strong-Willed", "Business", "Enemies to Lovers", "First Love"],
@@ -16,14 +21,19 @@ export default function EpisodePage() {
     const [selectedVideo, setSelectedVideo] = useState(null);
     const [episodes, setEpisodes] = useState([]);
     const [activeRange, setActiveRange] = useState(0); // page index
-
     const [currentEpisodeIndex, setCurrentEpisodeIndex] = useState(0);
 
-    const { id } = useParams()
+    const { tokenPresent, isAuthReady, openLoginModel, setOpenLoginModel } = useContext(AuthContext)
+
 
     const fetchEpisodeDetail = async () => {
         try {
-            const res = await api.get(`${import.meta.env.VITE_API_URL}/getMovieData/${id}`);
+            let res;
+            if (tokenPresent) {
+                res = await api.get(`${import.meta.env.VITE_API_URL}/getMovieData/${movieId}`);
+            } else {
+                res = await axios.get(`${import.meta.env.VITE_API_URL}/guest/getGuestMovieData/${movieId}`);
+            }
 
             const data = res.data;
             setEpisodes(data.shortsData || []);
@@ -51,6 +61,7 @@ export default function EpisodePage() {
             setVideoData(prev => ({ ...prev, episodeNo: "Trailer" }));
         } else {
             if (nextEp.low === "Not Purchased") return;
+            if (nextEp.low === "token not present") return;
 
             setSelectedVideo(nextEp.low);
             setVideoData(prev => ({ ...prev, episodeNo: nextIndex }));
@@ -60,29 +71,53 @@ export default function EpisodePage() {
     };
 
     useEffect(() => {
+        if (!isAuthReady) {
+            console.log("object")
+            return
+        }
         fetchEpisodeDetail()
-    }, [])
+    }, [tokenPresent, isAuthReady])
 
-    const pageSize = 50;
-
-    const totalEpisodes = episodes.length;
-
-    const totalPages = Math.ceil(episodes.length / pageSize);
-
-    const paginatedEpisodes = episodes.slice(
-        activeRange * pageSize,
-        (activeRange + 1) * pageSize
-    );
 
     const filteredEpisodes = episodes.filter((ep, index) => {
         // 🚫 Skip ads
         if (ep.type !== "Promotional Ads") return ep;
     })
 
+    useEffect(() => {
+        if (!episodes.length) return;
+
+        let index = 0;
+
+        if (episodeId) {
+            const foundIndex = filteredEpisodes.findIndex((ep) => { return ep._id == episodeId });
+
+            if (foundIndex !== -1) {
+                index = foundIndex;
+            }
+        }
+        console.log(filteredEpisodes[2], index, "epidose")
+        const ep = filteredEpisodes[index];
+
+        if (!ep) return;
+
+        if (index === 0) {
+            setSelectedVideo(ep.trailerUrl);
+            setVideoData(prev => ({ ...prev, episodeNo: "Trailer" }));
+        } else {
+            if (ep.low === "Not Purchased" || ep.low === "token not present") return;
+            setSelectedVideo(ep.low);
+            setVideoData(prev => ({ ...prev, episodeNo: index }));
+        }
+
+        setCurrentEpisodeIndex(index);
+
+    }, [episodes, episodeId]);
+
     return (
         <div className="h-screen ">
             <header className="h-[6%] bg-black ">
-                <NavBar />
+                <NavBar setOpenLoginModel={setOpenLoginModel} />
             </header>
 
             <div className="bg-black text-white min-h-[94%] flex flex-col lg:flex-row ">
@@ -100,12 +135,11 @@ export default function EpisodePage() {
                     <>
                         <EpisodeTabs
                             totalEpisodes={filteredEpisodes}
-                            totalPages={totalPages}
                             activeRange={activeRange}
                             setActiveRange={setActiveRange}
                         />
                         <EpisodeGrid
-                            // episodes={paginatedEpisodes}
+                            setOpenLoginModel={setOpenLoginModel}
                             filteredEpisodes={filteredEpisodes}
                             activeRange={activeRange}
                             setSelectedVideo={setSelectedVideo}
@@ -116,6 +150,11 @@ export default function EpisodePage() {
                     </>
                     {/* // } */}
 
+                    {openLoginModel &&
+                        <LoginModal
+                            isOpen={openLoginModel}
+                            onClose={() => setOpenLoginModel(false)}
+                        />}
 
                 </div>
             </div>

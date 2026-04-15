@@ -1,5 +1,5 @@
 
-export default function EpisodeTabs({ totalEpisodes, totalPages, activeRange, setActiveRange }) {
+export default function EpisodeTabs({ totalEpisodes,  activeRange, setActiveRange }) {
 
   const pageSize = 40; // ✅ SAME as EpisodePage
 

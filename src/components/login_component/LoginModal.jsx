@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { Loader, X } from "lucide-react";
-import VertyzLogo from "../../assets/vertyz_main_logo.png"
+import ReeloidLogo from "../../assets/Reeloid_main_logo.png"
 import axios from "axios";
 import { toast } from "react-toastify";
+import { AuthContext } from "../../context/AuthContext";
 
 const LoginModal = ({ isOpen, onClose }) => {
 
@@ -13,16 +14,26 @@ const LoginModal = ({ isOpen, onClose }) => {
 
     if (!isOpen) return null;
 
+    const { login } = useContext(AuthContext)
+
     useEffect(() => {
-        if (!window.google) {
-            console.error("Google script not loaded yet");
-            return;
-        }
+        if (!window.google) return;
+
+        if (window.googleInitialized) return; // ✅ prevent multiple init
 
         window.google.accounts.id.initialize({
-            client_id: `${import.meta.env.VITE_GOOGLE_CLIENT_ID}`,
-            callback: handleCredentialResponse
+            client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID,
+            callback: handleCredentialResponse,
         });
+
+        window.google.accounts.id.renderButton(
+            document.getElementById("googleSignInDiv"),
+            { theme: "outline", size: "large" }
+        );
+
+        // ✅ Optional: One Tap (fallback)
+        // window.google.accounts.id.prompt();
+
     }, []);
 
     const handleOtpChange = (value, index) => {
@@ -71,7 +82,9 @@ const LoginModal = ({ isOpen, onClose }) => {
                 "deviceType": "web",
                 'nId': ""
             });
-            localStorage.setItem("token", res.data.token)
+            console.log("object")
+            // localStorage.setItem("token", res.data.token)
+            login(res.data.token)
             toast.success("Login Successfully")
             onClose()
 
@@ -82,7 +95,12 @@ const LoginModal = ({ isOpen, onClose }) => {
     };
 
     const handleLogin = () => {
-        window.google.accounts.id.prompt(); // opens popup
+        const googleBtn = document.getElementById('googleSignInDiv')?.querySelector('div[role="button"]');
+        if (googleBtn) {
+            googleBtn.click(); // 👈 trigger real Google button
+        } else {
+            console.log("Google button not ready");
+        }
     };
 
     const onEmailLogin = async (e, email) => {
@@ -102,7 +120,9 @@ const LoginModal = ({ isOpen, onClose }) => {
                     "deviceType": "web"
                 }
                 const response = await axios.post(`${import.meta.env.VITE_API_URL}/user/verifyEmail`, body)
-                localStorage.setItem("token", response.data.token)
+                // localStorage.setItem("token", response.data.token)
+                login(response.data.token)
+
                 toast.success("Login Successfully")
                 onClose()
             } catch (error) {
@@ -138,7 +158,7 @@ const LoginModal = ({ isOpen, onClose }) => {
                 {/* Logo */}
                 <div className="flex flex-col items-center text-center">
                     <img
-                        src={VertyzLogo} // replace with your logo
+                        src={ReeloidLogo} // replace with your logo
                         alt="logo"
                         className="w-30 mb-3"
                     />
@@ -150,7 +170,7 @@ const LoginModal = ({ isOpen, onClose }) => {
 
                     {/* Welcome Text */}
                     <p className="text-gray-400 text-sm mt-1 mb-6">
-                        Welcome to Vertyz — Your world of endless stories 🎬
+                        Welcome to Reeloid — Your world of endless stories 🎬
                     </p>
                 </div>
 
@@ -161,8 +181,8 @@ const LoginModal = ({ isOpen, onClose }) => {
                     <button
                         onClick={handleLogin}
                         className="w-full flex items-center justify-center gap-3 cursor-pointer
-                       bg-white text-black py-2.5 rounded-lg font-medium 
-                       hover:bg-gray-200 transition"
+                    bg-white text-black py-2.5 rounded-lg font-medium
+                    hover:bg-gray-200 transition"
                     >
                         <img
                             src="https://www.svgrepo.com/show/475656/google-color.svg"
@@ -171,6 +191,8 @@ const LoginModal = ({ isOpen, onClose }) => {
                         />
                         Continue with Google
                     </button>
+
+                    <div id="googleSignInDiv" className="hidden"></div>
 
                     {/* Divider */}
                     <div className="flex items-center gap-2 text-gray-500 text-xs my-7">
@@ -225,7 +247,7 @@ const LoginModal = ({ isOpen, onClose }) => {
                     By continuing, you agree to our Terms & Privacy Policy
                 </p>
             </div>
-        </div>
+        </div >
     );
 };
 

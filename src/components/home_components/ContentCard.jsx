@@ -9,7 +9,7 @@ const ContentCard = ({ itemId, image, title, episodeCount, totalViews, isNew }) 
     const navigate = useNavigate()
 
     const playVideo = (itemId) => {
-        navigate(`/episode/view-episode/${itemId}`)
+        navigate(`/view-episode/${itemId}`)
     }
     return (
         <>
@@ -18,11 +18,9 @@ const ContentCard = ({ itemId, image, title, episodeCount, totalViews, isNew }) 
                 className="relative lg:min-w-55 min-w-45 rounded-2xl overflow-hidden cursor-pointer group shadow-lg hover:shadow-2xl transition duration-300">
 
                 {/* Image */}
-                <img
-                    src={image}
+                <img src={image}
                     alt={title}
-                    className="w-full h-full object-cover transform group-hover:scale-110 transition duration-500"
-                />
+                    className="w-full h-full object-cover transform group-hover:scale-110 transition duration-500 max-h-80" />
 
                 {/* Dark Gradient Overlay */}
                 {/* <div className="absolute inset-0 bg-linear-to-t from-black/30 via-black/10 to-transparent" /> */}
