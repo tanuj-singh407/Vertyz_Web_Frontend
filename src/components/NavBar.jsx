@@ -63,7 +63,6 @@ const NavBar = ({ setOpenLoginModel, searchedWord }) => {
     };
 
     const handleSearch = () => {
-        console.log(tokenPresent)
         if (!searchQuery.trim()) {
             toast.error("Nothing to search yet. Try typing something!");
             return;
@@ -152,8 +151,7 @@ const NavBar = ({ setOpenLoginModel, searchedWord }) => {
 
                     <div
                         className="relative user-menu-container bg-linear-to-r from-red-500 to-pink-500 p-2 rounded-full cursor-pointer hover:scale-110 transition shadow-md"
-                        onClick={handleClick}
-                    >
+                        onClick={handleClick} >
                         {tokenPresent ? (<User size={18} data-type="user" />) :
                             (
                                 <ToolTip text={"Click to LogIn"}>

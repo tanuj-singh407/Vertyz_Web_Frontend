@@ -105,18 +105,14 @@ const HomePage = () => {
                 <div className="relative h-[70vh] w-full overflow-hidden flex items-center">
 
                     {sliders.map((item, index) => (
-                        <div
-                            key={index}
+                        <div key={index}
                             className={`absolute inset-0 flex items-center transition-opacity duration-1000
-                                            ${index === currentIndex ? "opacity-100 z-10" : "opacity-0 z-0"}`}
-                        >
+                                            ${index === currentIndex ? "opacity-100 z-10" : "opacity-0 z-0"}`} >
 
                             {/* LEFT: Content */}
                             <div className="hidden md:flex w-[35%] h-full bg-black/70 backdrop-blur-md text-white p-10 flex-col justify-center gap-5">
 
-                                <h1 className="text-3xl lg:text-4xl font-bold">
-                                    {item.schemaName}
-                                </h1>
+                                <h1 className="text-3xl lg:text-4xl font-bold">{item.schemaName}</h1>
 
                                 <div className="flex flex-wrap gap-2">
                                     {item.genreName?.map((g, i) => (

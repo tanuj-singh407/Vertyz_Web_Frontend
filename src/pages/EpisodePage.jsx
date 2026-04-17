@@ -72,7 +72,6 @@ export default function EpisodePage() {
 
     useEffect(() => {
         if (!isAuthReady) {
-            console.log("object")
             return
         }
         fetchEpisodeDetail()
@@ -96,7 +95,6 @@ export default function EpisodePage() {
                 index = foundIndex;
             }
         }
-        console.log(filteredEpisodes[2], index, "epidose")
         const ep = filteredEpisodes[index];
 
         if (!ep) return;

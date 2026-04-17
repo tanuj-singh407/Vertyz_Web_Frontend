@@ -16,25 +16,25 @@ const LoginModal = ({ isOpen, onClose }) => {
 
     const { login } = useContext(AuthContext)
 
-    useEffect(() => {
-        if (!window.google) return;
+    // useEffect(() => {
+    //     if (!window.google) return;
 
-        if (window.googleInitialized) return; // ✅ prevent multiple init
+    //     if (window.googleInitialized) return; // ✅ prevent multiple init
 
-        window.google.accounts.id.initialize({
-            client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID,
-            callback: handleCredentialResponse,
-        });
+    //     window.google.accounts.id.initialize({
+    //         client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID,
+    //         callback: handleCredentialResponse,
+    //     });
 
-        window.google.accounts.id.renderButton(
-            document.getElementById("googleSignInDiv"),
-            { theme: "outline", size: "large" }
-        );
+    //     window.google.accounts.id.renderButton(
+    //         document.getElementById("googleSignInDiv"),
+    //         { theme: "outline", size: "large" }
+    //     );
 
-        // ✅ Optional: One Tap (fallback)
-        // window.google.accounts.id.prompt();
+    //     // ✅ Optional: One Tap (fallback)
+    //     // window.google.accounts.id.prompt();
 
-    }, []);
+    // }, []);
 
     const handleOtpChange = (value, index) => {
         if (!/^[0-9]?$/.test(value)) return; // allow only digits
@@ -74,34 +74,36 @@ const LoginModal = ({ isOpen, onClose }) => {
         }
     };
 
-    const handleCredentialResponse = async (response) => {
-        const id_token = response.credential;
-        try {
-            const res = await axios.post(`${import.meta.env.VITE_API_URL}/user/googleAuth`, {
-                "authToken": id_token,
-                "deviceType": "web",
-                'nId': ""
-            });
-            console.log("object")
-            // localStorage.setItem("token", res.data.token)
-            login(res.data.token)
-            toast.success("Login Successfully")
-            onClose()
+    // const handleCredentialResponse = async (response) => {
+    //     const id_token = response.credential;
+    //     try {
+    //         const res = await axios.post(`${import.meta.env.VITE_API_URL}/user/googleAuth`, {
+    //             "authToken": id_token,
+    //             "deviceType": "web",
+    //             'nId': ""
+    //         });
+    //         console.log("object")
+    //         // localStorage.setItem("token", res.data.token)
+    //         login(res.data.token)
+    //         toast.success("Login Successfully")
+    //         onClose()
 
-        } catch (error) {
-            toast.error("Something Went Wrong")
-        }
+    //     } catch (error) {
+    //         toast.error("Something Went Wrong")
+    //     }
 
-    };
+    // };
 
-    const handleLogin = () => {
-        const googleBtn = document.getElementById('googleSignInDiv')?.querySelector('div[role="button"]');
-        if (googleBtn) {
-            googleBtn.click(); // 👈 trigger real Google button
-        } else {
-            console.log("Google button not ready");
-        }
-    };
+    // const handleLogin = async () => {
+    // const googleBtn = document.getElementById('googleSignInDiv')?.querySelector('div[role="button"]');
+    // if (googleBtn) {
+    //     googleBtn.click(); // 👈 trigger real Google button
+    // } else {
+    //     console.log("Google button not ready");
+    // }
+    // };
+
+    const handleLogin = () => { window.location.href = `${import.meta.env.VITE_API_URL}/user/googleAuthWebUrl`; };
 
     const onEmailLogin = async (e, email) => {
         setShowLoader(true)

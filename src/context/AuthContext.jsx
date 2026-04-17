@@ -10,10 +10,24 @@ export const AuthProvider = ({ children }) => {
     const [isAuthReady, setIsAuthReady] = useState(false);
 
     useEffect(() => {
-        const token = localStorage.getItem("token")
-        if (token) {
-            setTokenPresent(token)
+        const params = new URLSearchParams(window.location.search)
+        const urlToken = params.get("token")
+
+        if (urlToken) {
+            // ✅ Save token from Google redirect
+            localStorage.setItem("token", urlToken)
+            setTokenPresent(urlToken)
+
+            // ✅ Clean URL (remove token from address bar)
+            // window.history.replaceState({}, document.title, window.location.pathname);
         }
+        else {
+            const token = localStorage.getItem("token")
+            if (token) {
+                setTokenPresent(token)
+            }
+        }
+
         setIsAuthReady(true)
 
     }, [])

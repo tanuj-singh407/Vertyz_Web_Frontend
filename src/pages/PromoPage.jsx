@@ -40,7 +40,7 @@ const PromoPage = () => {
     };
 
     return (
-        <div className="min-h-screen bg-gradient-to-b from-black via-[#0a0a0a] to-black text-white">
+        <div className="min-h-screen bg-linear-to-b from-black via-[#0a0a0a] to-black text-white">
 
             {/* Header */}
             <header className="px-6 py-4 border-b border-gray-800 h-15">
@@ -66,7 +66,7 @@ const PromoPage = () => {
                         />
 
                         {/* overlay */}
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
+                        <div className="absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
 
                         {/* Watch Button */}
                         {!started && (
